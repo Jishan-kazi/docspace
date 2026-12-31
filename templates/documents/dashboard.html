@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if section == "shared" %}Shared With Me{% else %}My Documents{% endif %} · DocSpace
+{% endblock %}
+
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block content %}
+<div class="app-shell d-flex min-vh-100">
+  <!-- Desktop Sidebar -->
+  <aside class="app-sidebar d-none d-lg-flex flex-column border-end bg-white">
+    <div class="sidebar-header px-3 py-3 border-bottom">
+      <a href="{% url 'documents:dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">
+          <i class="bi bi-file-earmark-text-fill"></i>
+        </span>
+        <span class="brand-text fw-bold fs-5">DocSpace</span>
+      </a>
+    </div>
+
+    <div class="p-3 d-grid gap-2">
+      <form method="post" action="{% url 'documents:create' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 fw-medium">
+          <i class="bi bi-plus-lg"></i>
+          <span>New Document</span>
+        </button>
+      </form>
+      <button type="button" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 fw-medium" data-bs-toggle="modal" data-bs-target="#importModal">
+        <i class="bi bi-upload"></i>
+        <span>Import TXT</span>
+      </button>
+    </div>
+
+    <nav class="px-2 flex-grow-1" aria-label="Document navigation">
+      <ul class="nav nav-pills flex-column gap-1">
+        <li class="nav-item">
+          <a href="{% url 'documents:dashboard' %}?section=owned" class="nav-link sidebar-link d-flex align-items-center justify-content-between {% if section == 'owned' %}active{% endif %}">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-folder2"></i>
+              <span>My Documents</span>
+            </span>
+            <span class="badge rounded-pill {% if section == 'owned' %}bg-primary-subtle text-primary{% else %}bg-light text-secondary border{% endif %}">{{ owned_count }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{% url 'documents:dashboard' %}?section=shared" class="nav-link sidebar-link d-flex align-items-center justify-content-between {% if section == 'shared' %}active{% endif %}">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-people"></i>
+              <span>Shared With Me</span>
+            </span>
+            <span class="badge rounded-pill {% if section == 'shared' %}bg-primary-subtle text-primary{% else %}bg-light text-secondary border{% endif %}">{{ shared_count }}</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer p-3 border-top">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="user-avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</div>
+        <div class="min-w-0">
+          <div class="fw-semibold small text-truncate">{{ request.user.get_full_name|default:request.user.get_username }}</div>
+          <div class="text-muted xsmall text-truncate">@{{ request.user.get_username }}</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-light border w-100 d-flex align-items-center justify-content-center gap-2 text-secondary">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Log out</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Mobile Offcanvas Sidebar -->
+  <div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+    <div class="offcanvas-header border-bottom">
+      <div class="d-flex align-items-center gap-2" id="mobileSidebarLabel">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">
+          <i class="bi bi-file-earmark-text-fill"></i>
+        </span>
+        <span class="brand-text fw-bold fs-5">DocSpace</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-3">
+      <div class="d-grid gap-2 mb-3">
+        <form method="post" action="{% url 'documents:create' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 fw-medium">
+            <i class="bi bi-plus-lg"></i>
+            <span>New Document</span>
+          </button>
+        </form>
+        <button type="button" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 fw-medium" data-bs-dismiss="offcanvas" data-bs-toggle="modal" data-bs-target="#importModal">
+          <i class="bi bi-upload"></i>
+          <span>Import TXT</span>
+        </button>
+      </div>
+
+      <nav class="flex-grow-1" aria-label="Mobile document navigation">
+        <ul class="nav nav-pills flex-column gap-1">
+          <li class="nav-item">
+            <a href="{% url 'documents:dashboard' %}?section=owned" class="nav-link sidebar-link d-flex align-items-center justify-content-between {% if section == 'owned' %}active{% endif %}">
+              <span class="d-flex align-items-center gap-2">
+                <i class="bi bi-folder2"></i>
+                <span>My Documents</span>
+              </span>
+              <span class="badge rounded-pill {% if section == 'owned' %}bg-primary-subtle text-primary{% else %}bg-light text-secondary border{% endif %}">{{ owned_count }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'documents:dashboard' %}?section=shared" class="nav-link sidebar-link d-flex align-items-center justify-content-between {% if section == 'shared' %}active{% endif %}">
+              <span class="d-flex align-items-center gap-2">
+                <i class="bi bi-people"></i>
+                <span>Shared With Me</span>
+              </span>
+              <span class="badge rounded-pill {% if section == 'shared' %}bg-primary-subtle text-primary{% else %}bg-light text-secondary border{% endif %}">{{ shared_count }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="pt-3 border-top">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="user-avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</div>
+          <div class="min-w-0">
+            <div class="fw-semibold small text-truncate">{{ request.user.get_full_name|default:request.user.get_username }}</div>
+            <div class="text-muted xsmall text-truncate">@{{ request.user.get_username }}</div>
+          </div>
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-light border w-100 d-flex align-items-center justify-content-center gap-2 text-secondary">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Log out</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="flex-grow-1 d-flex flex-column min-w-0">
+    <header class="dashboard-topbar bg-white border-bottom px-3 px-md-4 py-3 sticky-top">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-light border d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div>
+            <h1 class="h5 fw-semibold mb-0">
+              {% if section == "shared" %}Shared With Me{% else %}My Documents{% endif %}
+            </h1>
+            <p class="text-muted xsmall mb-0">
+              {% if section == "shared" %}
+                Documents others have shared with you for editing
+              {% else %}
+                Sorted by most recently updated
+              {% endif %}
+            </p>
+          </div>
+        </div>
+
+        <form method="get" action="{% url 'documents:dashboard' %}" class="search-form d-flex align-items-center" role="search">
+          <input type="hidden" name="section" value="{{ section }}">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <label for="docSearchInput" class="visually-hidden">Search documents by title</label>
+            <input
+              id="docSearchInput"
+              type="search"
+              name="q"
+              value="{{ search_query }}"
+              class="form-control bg-light border-start-0"
+              placeholder="Search by title..."
+            >
+            {% if search_query %}
+              <a href="{% url 'documents:dashboard' %}?section={{ section }}" class="btn btn-outline-secondary border-start-0" title="Clear search" aria-label="Clear search">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </header>
+
+    <main class="flex-grow-1 p-3 p-md-4">
+      {% if documents %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+          {% for doc in documents %}
+            {% include "documents/partials/document_card.html" with doc=doc section=section %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state card border border-dashed bg-white rounded-4 mx-auto text-center p-5 my-4">
+          <div class="empty-state-icon mx-auto mb-3">
+            {% if search_query %}
+              <i class="bi bi-search"></i>
+            {% elif section == "shared" %}
+              <i class="bi bi-people"></i>
+            {% else %}
+              <i class="bi bi-file-earmark-plus"></i>
+            {% endif %}
+          </div>
+          {% if search_query %}
+            <h2 class="h5 fw-semibold mb-1">No matching documents</h2>
+            <p class="text-secondary small mb-3">We couldn't find any documents matching "{{ search_query }}".</p>
+            <div>
+              <a href="{% url 'documents:dashboard' %}?section={{ section }}" class="btn btn-sm btn-outline-secondary">Clear search</a>
+            </div>
+          {% elif section == "shared" %}
+            <h2 class="h5 fw-semibold mb-1">No shared documents yet</h2>
+            <p class="text-secondary small mb-0">When someone shares a document with your email address, it will appear here.</p>
+          {% else %}
+            <h2 class="h5 fw-semibold mb-1">Create your first document</h2>
+            <p class="text-secondary small mb-4">Start from a blank page or import an existing plain-text (<code>.txt</code>) file.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <form method="post" action="{% url 'documents:create' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm px-3 d-inline-flex align-items-center gap-2">
+                  <i class="bi bi-plus-lg"></i>
+                  <span>New Document</span>
+                </button>
+              </form>
+              <button type="button" class="btn btn-outline-secondary btn-sm px-3 d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="bi bi-upload"></i>
+                <span>Import TXT</span>
+              </button>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </main>
+  </div>
+</div>
+
+{% include "documents/partials/import_modal.html" %}
+{% include "documents/partials/rename_modal.html" %}
+{% include "documents/partials/delete_modal.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

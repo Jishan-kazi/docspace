@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ document.title }} · DocSpace{% endblock %}
+{% block body_class %}editor-body{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="editor-shell d-flex flex-column min-vh-100">
+  <!-- Unified Sticky Editor Chrome (Top Bar + Formatting Toolbar) -->
+  <div class="editor-chrome sticky-top bg-white border-bottom">
+    <header class="editor-header px-2 px-sm-3 py-2 border-bottom">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+          <a href="{% url 'documents:dashboard' %}" id="backToDashboardLink" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 flex-shrink-0" title="Back to dashboard">
+            <i class="bi bi-arrow-left"></i>
+            <span class="d-none d-sm-inline">Documents</span>
+          </a>
+
+          <span class="brand-mark brand-mark-xs flex-shrink-0 d-none d-md-inline-flex" aria-hidden="true">
+            <i class="bi bi-file-earmark-text-fill"></i>
+          </span>
+
+          <div class="min-w-0 flex-grow-1">
+            <div class="d-flex align-items-center gap-2">
+              {% if is_owner %}
+                <label for="docTitleInput" class="visually-hidden">Document title</label>
+                <input
+                  type="text"
+                  id="docTitleInput"
+                  class="doc-title-input form-control form-control-sm fw-semibold"
+                  value="{{ document.title }}"
+                  maxlength="255"
+                  placeholder="Untitled document"
+                >
+              {% else %}
+                <h1 class="h6 fw-semibold mb-0 text-truncate px-1">{{ document.title }}</h1>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis border flex-shrink-0">Shared</span>
+              {% endif %}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 px-1 xsmall text-muted">
+              <span>Owner: <strong>{{ owner_display_name }}</strong></span>
+              <span aria-hidden="true">&middot;</span>
+              <span id="lastSavedMeta">Updated {{ document.updated_at|date:"M j, Y, g:i A" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <div id="saveStatusBadge" class="save-status-badge status-saved" role="status" aria-live="polite">
+            <i id="saveStatusIcon" class="bi bi-cloud-check"></i>
+            <span id="saveStatusText">Saved</span>
+          </div>
+
+          {% if is_owner %}
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#shareModal">
+              <i class="bi bi-people"></i>
+              <span class="d-none d-sm-inline">Share</span>
+              <span id="shareCountBadge" class="badge rounded-pill bg-primary-subtle text-primary {% if not initial_shares %}d-none{% endif %}">{{ initial_shares|length }}</span>
+            </button>
+          {% endif %}
+
+          <button type="button" id="manualSaveBtn" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 fw-medium">
+            <i class="bi bi-floppy"></i>
+            <span>Save</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Formatting Toolbar -->
+    <div class="editor-toolbar-wrapper bg-white">
+      <div id="editor-toolbar" class="editor-toolbar mx-auto px-2 py-1" role="toolbar" aria-label="Formatting options">
+        <span class="ql-formats">
+          <button type="button" class="ql-undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+          <button type="button" class="ql-redo" title="Redo (Ctrl+Y)" aria-label="Redo">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </span>
+        <span class="ql-formats">
+          <select class="ql-header" aria-label="Heading level">
+            <option value="1">Heading 1</option>
+            <option value="2">Heading 2</option>
+            <option value="3">Heading 3</option>
+            <option selected>Normal</option>
+          </select>
+          <select class="ql-size" aria-label="Font size">
+            <option value="small">Small</option>
+            <option selected>Normal</option>
+            <option value="large">Large</option>
+            <option value="huge">Huge</option>
+          </select>
+        </span>
+        <span class="ql-formats">
+          <button type="button" class="ql-bold" title="Bold (Ctrl+B)" aria-label="Bold"></button>
+          <button type="button" class="ql-italic" title="Italic (Ctrl+I)" aria-label="Italic"></button>
+          <button type="button" class="ql-underline" title="Underline (Ctrl+U)" aria-label="Underline"></button>
+          <button type="button" class="ql-strike" title="Strikethrough" aria-label="Strikethrough"></button>
+        </span>
+        <span class="ql-formats">
+          <button type="button" class="ql-list" value="ordered" title="Ordered list" aria-label="Ordered list"></button>
+          <button type="button" class="ql-list" value="bullet" title="Bullet list" aria-label="Bullet list"></button>
+        </span>
+        <span class="ql-formats">
+          <select class="ql-align" aria-label="Text alignment">
+            <option selected></option>
+            <option value="center"></option>
+            <option value="right"></option>
+            <option value="justify"></option>
+          </select>
+        </span>
+        <span class="ql-formats">
+          <button type="button" class="ql-clean" title="Clear formatting" aria-label="Clear formatting"></button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Error banner for failed saves / renames -->
+    <div id="editorErrorBanner" class="alert alert-danger rounded-0 border-0 border-top mb-0 py-2 px-3 small text-center d-none" role="alert"></div>
+  </div>
+
+  <!-- Centered Document Paper Sheet -->
+  <main class="editor-canvas flex-grow-1 py-4 px-2 px-sm-3 px-md-4">
+    <div class="document-sheet mx-auto bg-white border rounded-2 shadow-sm">
+      <div id="quillEditor" aria-label="Document content editor"></div>
+    </div>
+    <p class="text-center text-muted xsmall mt-3 mb-2">
+      Autosaves ~2 seconds after you stop typing &middot; Press <kbd>Ctrl+S</kbd> / <kbd>Cmd+S</kbd> to save immediately &middot; Concurrent edits use last-write-wins.
+    </p>
+  </main>
+</div>
+
+{% if is_owner %}
+  {% include "documents/partials/share_modal.html" %}
+{% endif %}
+
+{{ initial_content|json_script:"initial-delta" }}
+{{ initial_shares|json_script:"initial-shares" }}
+{{ editor_config|json_script:"editor-config" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+{% endblock %}

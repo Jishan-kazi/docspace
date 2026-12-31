@@ -1,0 +1,26 @@
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header border-bottom">
+        <h2 class="modal-title h5 fw-semibold text-danger" id="deleteModalLabel">Delete Document</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="deleteForm" method="post" action="">
+        {% csrf_token %}
+        <div class="modal-body">
+          <p class="mb-2">
+            Are you sure you want to permanently delete
+            <strong id="deleteDocTitle">this document</strong>?
+          </p>
+          <p class="text-secondary small mb-0">
+            This will also revoke access for anyone this document is shared with. This action cannot be undone.
+          </p>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete permanently</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

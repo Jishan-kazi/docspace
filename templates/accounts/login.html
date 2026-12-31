@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Sign in · DocSpace{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block content %}
+<main class="auth-wrapper d-flex align-items-center justify-content-center min-vh-100 p-3 p-sm-4">
+  <div class="auth-card-container w-100">
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center gap-2 mb-2">
+        <span class="brand-mark" aria-hidden="true">
+          <i class="bi bi-file-earmark-text-fill"></i>
+        </span>
+        <span class="brand-text fs-3 fw-bold tracking-tight">DocSpace</span>
+      </div>
+      <p class="text-secondary mb-0">Focused, collaborative document editing for teams.</p>
+    </div>
+
+    <div class="card border shadow-sm rounded-4">
+      <div class="card-body p-4 p-sm-5">
+        <h1 class="h4 fw-semibold mb-1">Sign in</h1>
+        <p class="text-secondary small mb-4">Enter your workspace credentials to access your documents.</p>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2 px-3 small d-flex align-items-start gap-2" role="alert">
+            <i class="bi bi-exclamation-circle-fill mt-1 flex-shrink-0"></i>
+            <div>
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label fw-medium small">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+              <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ form.password.id_for_label }}" class="form-label fw-medium small">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+              <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100 fw-medium">
+            Sign in to DocSpace
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 bg-white bg-opacity-75 mt-3 rounded-3 shadow-sm">
+      <div class="card-body py-3 px-4">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="small fw-semibold text-secondary">
+            <i class="bi bi-info-circle me-1"></i>Demo accounts (local evaluation only)
+          </span>
+          <span class="badge text-bg-light border fw-normal">Password: <code>DocSpaceDemo123!</code></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2 small text-secondary">
+          <span class="badge bg-light text-dark border fw-normal">alice (owner)</span>
+          <span class="badge bg-light text-dark border fw-normal">bob (shared collaborator)</span>
+          <span class="badge bg-light text-dark border fw-normal">charlie (unauthorized)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

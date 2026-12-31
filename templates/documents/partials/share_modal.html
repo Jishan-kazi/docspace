@@ -1,0 +1,60 @@
+<div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header border-bottom">
+        <h2 class="modal-title h5 fw-semibold" id="shareModalLabel">
+          <i class="bi bi-people text-primary me-2"></i>Share Document
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="shareFeedback" class="alert py-2 px-3 small d-none" role="alert"></div>
+
+        <form id="shareGrantForm" method="post" action="{% url 'documents:share_grant' document_id=document.pk %}" class="mb-4">
+          {% csrf_token %}
+          <label for="shareEmailInput" class="form-label fw-medium small">Grant edit access by email</label>
+          <div class="input-group">
+            <input
+              type="email"
+              id="shareEmailInput"
+              name="email"
+              class="form-control"
+              placeholder="colleague@example.com"
+              required
+              autocomplete="email"
+            >
+            <button type="submit" id="shareGrantBtn" class="btn btn-primary">
+              Share
+            </button>
+          </div>
+          <div class="form-text">
+            Shared users can view and edit content, but cannot rename, delete, or manage sharing.
+          </div>
+        </form>
+
+        <div>
+          <h3 class="h6 fw-semibold mb-2">People with access</h3>
+          <div class="border rounded-3 overflow-hidden">
+            <div class="d-flex align-items-center justify-content-between p-3 bg-light border-bottom">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <div class="user-avatar user-avatar-sm" aria-hidden="true">{{ document.owner.get_username|slice:":1"|upper }}</div>
+                <div class="min-w-0">
+                  <div class="small fw-semibold text-truncate">{{ owner_display_name }}</div>
+                  <div class="xsmall text-muted text-truncate">{{ document.owner.email }}</div>
+                </div>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Owner</span>
+            </div>
+
+            <div id="sharesListContainer" class="divide-y">
+              <!-- Populated securely via editor.js using textContent -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Done</button>
+      </div>
+    </div>
+  </div>
+</div>

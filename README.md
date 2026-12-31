@@ -241,7 +241,37 @@ This repository includes `Procfile` and `railway.json` configured for Railway (N
    python manage.py seed_demo
    ```
 
-> **Note:** This project is **deployment-ready**, not yet deployed to a live Railway URL.
+> **Note:** This project is **deployment-ready**, not yet deployed to a live URL.
+
+---
+
+## Deployment on Render
+
+This repository also includes [`build.sh`](build.sh) and [`render.yaml`](render.yaml) for Render (Blueprint or manual setup).
+
+### Option A: Blueprint (Recommended)
+1. Push this repository to GitHub.
+2. In Render, click **New +** → **Blueprint** → select your GitHub repo.
+3. Render reads `render.yaml` and automatically provisions the PostgreSQL database (`docspace-db`), generates `SECRET_KEY`, sets `DEBUG=False`, runs `bash build.sh` (install, `collectstatic`, `migrate`), starts Gunicorn, and monitors `/health/`.
+
+### Option B: Manual Web Service + PostgreSQL
+1. Create a **PostgreSQL** instance in Render and copy its **Internal Database URL**.
+2. Create a **Web Service** connected to your GitHub repo:
+   - **Runtime:** Python 3
+   - **Build Command:** `bash build.sh`
+   - **Start Command:** `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60`
+   - **Health Check Path:** `/health/`
+3. Add environment variables:
+   - `SECRET_KEY` = generated strong random key
+   - `DEBUG` = `False`
+   - `DATABASE_URL` = *(Render Internal Database URL)*
+   - `DB_SSL_REQUIRE` = `False`
+   - `PYTHON_VERSION` = `3.13.3`
+   *(Render automatically injects `RENDER_EXTERNAL_HOSTNAME`, which `config/settings.py` adds to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.)*
+4. Seed demo accounts once from the Render **Shell** tab (note: free-tier web services do not include shell access—use a local command pointing at the External Database URL with `DB_SSL_REQUIRE=True` if needed):
+   ```bash
+   python manage.py seed_demo
+   ```
 
 ---
 
